@@ -1,0 +1,45 @@
+[
+  {
+    "message": "A new term of learning. Explore the fictional activities planned for this term.",
+    "created_time": "2026-03-09T08:00:00Z",
+    "full_picture": "landscape"
+  },
+  {
+    "message": "Creative ideas in the classroom. Students are exploring new ways to make and share.",
+    "created_time": "2026-03-08T08:00:00Z",
+    "full_picture": "portrait"
+  },
+  {
+    "message": "Learning together. A sample update celebrating collaboration.",
+    "created_time": "2026-03-07T08:00:00Z",
+    "full_picture": "square"
+  },
+  {
+    "message": "A reminder for families. This fictional notice is shown without an image.",
+    "created_time": "2026-03-06T08:00:00Z"
+  },
+  {
+    "message": "Discover something new. Sample resources are available for the learning community.",
+    "created_time": "2026-03-05T08:00:00Z",
+    "full_picture": "landscape"
+  },
+  {
+    "message": "Celebrating curiosity. This example post demonstrates a portrait image.",
+    "created_time": "2026-03-04T08:00:00Z",
+    "full_picture": "portrait"
+  },
+  {
+    "message": "Community connections. This fictional post is part of the local preview.",
+    "created_time": "2026-03-03T08:00:00Z",
+    "full_picture": "square"
+  },
+  {
+    "message": "A text-only update. No image is needed to share an announcement.",
+    "created_time": "2026-03-02T08:00:00Z"
+  },
+  {
+    "message": "Looking ahead. This sample post completes the preview feed.",
+    "created_time": "2026-03-01T08:00:00Z",
+    "full_picture": "landscape"
+  }
+]

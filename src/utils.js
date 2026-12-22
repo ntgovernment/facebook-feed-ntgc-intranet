@@ -169,8 +169,8 @@ export function extractTitle(caption) {
   return title.replace(/[.,;:!?]+\s*$/, "").trim();
 }
 
-// Helper: Truncate text to specified length
-export function truncateText(text, maxLength = 150) {
+// Helper: Extract a description and truncate it to a word limit
+export function truncateText(text, maxWords = 25) {
   if (!text) return "";
 
   // Remove emojis comprehensively
@@ -242,23 +242,12 @@ export function truncateText(text, maxLength = 150) {
   // Remove attribution if it starts with a dash and name
   cleaned = cleaned.replace(/^[–—-]\s*[A-Z][^,\n]*,?\s*/, "");
 
-  if (!cleaned || cleaned.length <= maxLength) return cleaned;
+  if (!cleaned) return "";
 
-  // Look ahead for next punctuation mark within 50 chars after limit
-  const searchEnd = Math.min(cleaned.length, maxLength + 50);
-  const afterLimit = cleaned.substring(maxLength, searchEnd);
-  const punctuationMatch = afterLimit.match(/[.!?\n]/);
-
-  if (punctuationMatch) {
-    // Cut at the punctuation mark
-    const cutPoint = maxLength + punctuationMatch.index + 1;
-    return cleaned.substring(0, cutPoint).trim();
-  }
-
-  // No punctuation found nearby, truncate at word boundary without ellipsis
-  const truncated = cleaned.substring(0, maxLength);
-  const lastSpace = truncated.lastIndexOf(" ");
-  return (lastSpace > 0 ? truncated.substring(0, lastSpace) : truncated).trim();
+  const words = cleaned.split(/\s+/);
+  return words.length > maxWords
+    ? `${words.slice(0, maxWords).join(" ")}…`
+    : cleaned;
 }
 
 // Helper: Process text with line breaks and links
@@ -346,8 +335,8 @@ export function extractContent(message) {
   // Use sophisticated title extraction
   const title = extractTitle(message);
 
-  // Use smart truncation for description (150 chars with punctuation lookahead)
-  const description = truncateText(message, 150);
+  // Limit descriptions to 25 words
+  const description = truncateText(message);
 
   return { title, description };
 }

@@ -2,6 +2,26 @@
   margin: 1rem 0;
 }
 
+.facebook-feed .au-card-list--masonry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.facebook-feed .au-card-list--masonry::before,
+.facebook-feed .au-card-list--masonry::after {
+  display: none;
+}
+
+.facebook-feed .au-card-list--masonry > li {
+  display: flex;
+  float: none;
+}
+
+.facebook-feed .au-card-list--masonry > li > .au-card {
+  width: 100%;
+}
+
 .facebook-feed .fb-feed__image > .ntgc-image-ratio__content {
   object-fit: contain;
   object-position: center;

@@ -32,6 +32,32 @@ body {
   list-style: none;
 }
 
+.facebook-feed .au-card-list > li {
+  width: calc((100% - 3rem) / 3);
+}
+
+.ntgc-card-list-template {
+  background: #fff;
+}
+
+.ntgc-py-72 {
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.ntgc-bg-color--neutral-100 {
+  background: #ececec;
+}
+
+.ntgc-btn {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+}
+
+.ntgc-btn--tertiary {
+  border: 1px solid currentColor;
+}
+
 .ntgc-card {
   height: 100%;
   background: #fff;
@@ -93,12 +119,20 @@ a {
 }
 
 @media (max-width: 900px) {
+  .facebook-feed .au-card-list > li {
+    width: calc((100% - 1.5rem) / 2);
+  }
+
   .au-card-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 576px) {
+  .facebook-feed .au-card-list > li {
+    width: 100%;
+  }
+
   .au-card-list {
     grid-template-columns: 1fr;
   }

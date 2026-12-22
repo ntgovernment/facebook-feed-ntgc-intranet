@@ -11,6 +11,8 @@ npm run dev
 
 The development server runs at `http://localhost:8000` and uses a synthetic host page and local illustrations. If the API is unavailable, the preview displays nine fictional posts from `src/data.json`; fetched posts are also limited to nine in development. The preview approximates the NTGC card styles; verify final styling on the host page.
 
+The homepage preview is at `http://localhost:8000/home.html`. It displays up to three newest posts and retains the post dialogs, without date/keyword filtering or pagination.
+
 Local captures of the DET intranet are ignored by Git and are not used by the preview.
 
 ## Build
@@ -19,7 +21,7 @@ Local captures of the DET intranet are ignored by Git and are not used by the pr
 npm run build
 ```
 
-The build creates `dist/bundle.js`, `dist/styles.css`, a small preview `dist/index.html`, and the synthetic preview images. Deploy the JavaScript and CSS with the NTG Central assets, and include them in the host page alongside its existing site styles.
+The build creates `dist/bundle.js` (full feed), `dist/home.js` (homepage feed), shared `dist/styles.css`, integration examples `dist/index.html` and `dist/home.html`, and the synthetic preview images. Deploy the JavaScript and CSS with the NTG Central assets, and include them in the host page alongside its existing site styles. Each JavaScript bundle works independently; load only the version needed on the page.
 
 ## CMS integration
 
@@ -43,3 +45,45 @@ Add the stylesheet and script using their deployed asset URLs, then include an e
 The widget accepts either an array of post objects or an object with a `data` array. Posts should include `created_time` and `message`; `full_picture` or `attachments.data[0].media.image.src` is used when an image is available.
 
 The sample `src/data.json` is used only on localhost/loopback for development. If the configured endpoint fails on a non-local host, the widget logs the failure and displays an unavailable message instead of showing unrelated sample posts.
+
+### Homepage component paint layout
+
+Paste the following into the homepage component paint layout, replacing `PATH_TO_ASSETS` with your deployed asset location. Include the stylesheet and script once per page.
+
+```html
+<link rel="stylesheet" href="PATH_TO_ASSETS/styles.css">
+
+<div class="row ntgc-card-list-template ntgc-py-72 %asset_metadata_cct.background-color%"
+     data-container-id="%asset_assetid%">
+  <div class="container">
+    <div class="row">
+      <div class="col-xs-12">
+        <section class="facebook-feed ntgc-card-list" id="component_%asset_assetid%">
+          <div class="facebook-feed__intro">
+            %asset_contents%
+          </div>
+
+          <div class="facebook-feed__actions">
+            <a class="ntgc-btn ntgc-btn--tertiary" href="https://internal.nt.gov.au/education/news">View all</a>
+          </div>
+
+          <div class="row display--block"
+               data-securent-fb-home-widget
+               data-api-url="%asset_metadata_fbfeed.api-url%"
+               data-fallback-url=""></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="PATH_TO_ASSETS/home.js" defer></script>
+```
+
+- Author the introduction (including any heading) in the component's WYSIWYG asset body. `%asset_contents%` renders that body; if your WYSIWYG is a separate field, replace this keyword with its actual field output. No rich-text editor is included in JavaScript.
+- The existing `cct.background-color` metadata supplies the wrapper's background class. Set its CMS default to `ntgc-bg-color--neutral-100` for grey; choose the default-background value that omits the grey class for the normal site background. This repository does not modify CMS metadata configuration.
+- `%asset_assetid%` gives each component its own container and section IDs.
+- The exact NTGC tertiary "View all" button links to `https://internal.nt.gov.au/education/news`, which should contain the full feed. It is right-aligned immediately above the cards.
+- The script generates the card list inside the empty widget. Do not paste static cards or a second list into it.
+- The introduction and button remain visible while posts load, when there are no posts, or when the endpoint and optional fallback fail.
+- Homepage selection sorts posts newest first and displays at most three, ignoring date and keyword settings. Cards and dialogs use the same rendering as the full version.

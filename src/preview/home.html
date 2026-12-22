@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Homepage Facebook feed preview | NTG Central</title>
+    <link rel="stylesheet" href="/preview-assets/preview.css">
+  </head>
+  <body class="au-body">
+    <header class="preview-header">NTG Central preview</header>
+    <main id="main-content">
+      <div class="row ntgc-card-list-template ntgc-py-72 ntgc-bg-color--neutral-100"
+           data-container-id="home-preview">
+        <div class="container">
+          <div class="row">
+            <div class="col-xs-12">
+              <section class="facebook-feed ntgc-card-list" id="component_home-preview">
+                <div class="facebook-feed__intro">
+                  <h1>Latest Facebook posts</h1>
+                  <p>CMS-authored introductory content can include <strong>formatted text</strong> and links.</p>
+                </div>
+                <div class="facebook-feed__actions">
+                  <a class="ntgc-btn ntgc-btn--tertiary" href="https://internal.nt.gov.au/education/news">View all</a>
+                </div>
+                <div class="row display--block"
+                     data-securent-fb-home-widget
+                     data-api-url="%asset_metadata_fbfeed.api-url%"
+                     data-fallback-url=""></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

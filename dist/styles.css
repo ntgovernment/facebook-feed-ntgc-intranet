@@ -2,23 +2,34 @@
   margin: 1rem 0;
 }
 
-.facebook-feed .au-card-list--masonry {
+.facebook-feed .facebook-feed__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.facebook-feed .au-card-list--masonry,
+.facebook-feed .au-card-list--matchheight {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
 }
 
 .facebook-feed .au-card-list--masonry::before,
-.facebook-feed .au-card-list--masonry::after {
+.facebook-feed .au-card-list--masonry::after,
+.facebook-feed .au-card-list--matchheight::before,
+.facebook-feed .au-card-list--matchheight::after {
   display: none;
 }
 
-.facebook-feed .au-card-list--masonry > li {
+.facebook-feed .au-card-list--masonry > li,
+.facebook-feed .au-card-list--matchheight > li {
   display: flex;
   float: none;
 }
 
-.facebook-feed .au-card-list--masonry > li > .au-card {
+.facebook-feed .au-card-list--masonry > li > .au-card,
+.facebook-feed .au-card-list--matchheight > li > .au-card {
   width: 100%;
 }
 

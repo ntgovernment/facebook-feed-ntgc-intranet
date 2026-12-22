@@ -6,9 +6,12 @@ module.exports = (env, argv) => {
   const isProduction = argv.mode === "production";
 
   return {
-    entry: "./src/index.js",
+    entry: {
+      bundle: "./src/index.js",
+      home: "./src/home.js",
+    },
     output: {
-      filename: "bundle.js",
+      filename: "[name].js",
       path: path.resolve(__dirname, "dist"),
       clean: true,
     },
@@ -26,6 +29,12 @@ module.exports = (env, argv) => {
     plugins: [
       new HtmlWebpackPlugin({
         template: isProduction ? "./src/index.html" : "./src/preview/index.html",
+        chunks: ["bundle"],
+      }),
+      new HtmlWebpackPlugin({
+        filename: "home.html",
+        template: isProduction ? "./src/home.html" : "./src/preview/home.html",
+        chunks: ["home"],
       }),
       ...(isProduction
         ? [
@@ -35,6 +44,20 @@ module.exports = (env, argv) => {
           ]
         : []),
     ],
+    optimization: {
+      splitChunks: isProduction
+        ? {
+            cacheGroups: {
+              styles: {
+                name: "styles",
+                type: "css/mini-extract",
+                chunks: "all",
+                enforce: true,
+              },
+            },
+          }
+        : false,
+    },
     devServer: {
       static: {
         directory: path.resolve(__dirname, "src", "preview"),

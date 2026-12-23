@@ -5,6 +5,7 @@ import {
   processText,
   safeHttpUrl,
 } from "./utils.js";
+import { createEngagementStats } from "./engagement.mjs";
 
 function createExternalLink(href, label, className) {
   if (!href) return null;
@@ -60,6 +61,12 @@ export function showPostModal(post, triggeringElement) {
   closeButton.addEventListener("click", () => modal.close());
   content.appendChild(closeButton);
 
+  const engagementStats = createEngagementStats(post);
+  if (engagementStats) {
+    engagementStats.classList.add("fb-modal__engagement");
+    if (imageUrl) content.appendChild(engagementStats);
+  }
+
   const header = document.createElement("div");
   header.className = "fb-modal__header";
   const date = document.createElement("time");
@@ -69,6 +76,8 @@ export function showPostModal(post, triggeringElement) {
   date.appendChild(dateText);
   header.appendChild(date);
   content.appendChild(header);
+
+  if (engagementStats && !imageUrl) content.appendChild(engagementStats);
 
   const body = document.createElement("div");
   body.className = "fb-modal__body";

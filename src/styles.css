@@ -265,7 +265,7 @@
   flex-shrink: 0;
 }
 
-.fb-modal__close:first-child + .fb-modal__header {
+.fb-modal__close:first-child ~ .fb-modal__header {
   padding-right: 4.5rem;
 }
 
@@ -273,6 +273,14 @@
   padding: 0 1.5rem 1.5rem;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.facebook-feed .fb-modal__engagement {
+  padding: 0.5rem 1.5rem;
+}
+
+.facebook-feed .fb-modal__close:first-child + .fb-modal__engagement {
+  padding-right: 4.5rem;
 }
 
 .fb-modal__footer {
@@ -308,5 +316,9 @@
 
   .fb-modal__body {
     padding: 0 1rem 1rem;
+  }
+
+  .facebook-feed .fb-modal__engagement {
+    padding: 0.5rem 1rem;
   }
 }

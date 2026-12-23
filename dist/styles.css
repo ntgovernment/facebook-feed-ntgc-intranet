@@ -65,6 +65,7 @@
   padding: 0;
   border: 0;
   color: inherit;
+  font: inherit;
 }
 
 .fb-modal::backdrop {
@@ -93,11 +94,20 @@
   object-fit: contain;
 }
 
-.fb-modal__close {
+.facebook-feed .fb-modal .fb-modal__close {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
 .fb-modal__header,
@@ -111,6 +121,10 @@
 
 .fb-modal__date {
   flex-shrink: 0;
+}
+
+.fb-modal__close:first-child + .fb-modal__header {
+  padding-right: 4.5rem;
 }
 
 .fb-modal__body {

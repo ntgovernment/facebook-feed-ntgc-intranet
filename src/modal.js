@@ -18,7 +18,7 @@ function createExternalLink(href, label, className) {
   return link;
 }
 
-export function showPostModal(post, triggeringElement = null) {
+export function showPostModal(post, triggeringElement) {
   const { title } = extractContent(post.message);
   const imageUrl = getImageUrl(post);
   const permalink = safeHttpUrl(post.permalink_url);
@@ -26,7 +26,7 @@ export function showPostModal(post, triggeringElement = null) {
     post.attachments?.data?.[0]?.target?.url ||
       post.attachments?.data?.[0]?.unshimmed_url,
   );
-  const previouslyFocusedElement = triggeringElement || document.activeElement;
+  const feed = triggeringElement.closest(".facebook-feed");
   const modal = document.createElement("dialog");
   const headingId = `fb-post-title-${Date.now()}`;
 
@@ -54,7 +54,7 @@ export function showPostModal(post, triggeringElement = null) {
   }
 
   const closeButton = document.createElement("button");
-  closeButton.className = "fb-modal__close";
+  closeButton.className = "ntgc-btn ntgc-btn--secondary fb-modal__close";
   closeButton.type = "button";
   closeButton.setAttribute("aria-label", "Close post");
   closeButton.textContent = "×";
@@ -83,12 +83,12 @@ export function showPostModal(post, triggeringElement = null) {
   const postLink = createExternalLink(
     permalink,
     "View on Facebook",
-    "au-btn au-btn--primary",
+    "ntgc-btn",
   );
   const attachmentLink = createExternalLink(
     attachmentUrl,
     "View attachment",
-    "au-btn",
+    "ntgc-btn ntgc-btn--secondary",
   );
   if (postLink) footer.appendChild(postLink);
   if (attachmentLink) footer.appendChild(attachmentLink);
@@ -102,14 +102,14 @@ export function showPostModal(post, triggeringElement = null) {
     "close",
     () => {
       modal.remove();
-      if (previouslyFocusedElement?.isConnected) {
-        previouslyFocusedElement.focus();
+      if (triggeringElement.isConnected) {
+        triggeringElement.focus();
       }
     },
     { once: true },
   );
 
-  document.body.appendChild(modal);
+  feed.appendChild(modal);
   modal.showModal();
   closeButton.focus();
 }

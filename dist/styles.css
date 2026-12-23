@@ -111,6 +111,15 @@
   }
 }
 
+.facebook-feed .facebook-feed__header .facebook-feed__intro--only-heading h1,
+.facebook-feed .facebook-feed__header .facebook-feed__intro--only-heading h2,
+.facebook-feed .facebook-feed__header .facebook-feed__intro--only-heading h3,
+.facebook-feed .facebook-feed__header .facebook-feed__intro--only-heading h4,
+.facebook-feed .facebook-feed__header .facebook-feed__intro--only-heading h5,
+.facebook-feed .facebook-feed__header .facebook-feed__intro--only-heading h6 {
+  margin-bottom: 0;
+}
+
 .facebook-feed .au-card-list--masonry,
 .facebook-feed .au-card-list--matchheight {
   display: flex;

@@ -13,13 +13,21 @@ function initializeIntroductions() {
       heading.remove();
     }
 
-    const hasAdditionalContent =
-      headings.length > 1 ||
+    const hasNonHeadingContent =
       Boolean(content.textContent.trim()) ||
-      Boolean(content.querySelector(
-        "img, picture, video, audio, iframe, canvas, svg, object, embed, hr, input, select, textarea",
-      ));
-    intro.classList.toggle("facebook-feed__intro--with-content", hasAdditionalContent);
+      Boolean(
+        content.querySelector(
+          "img, picture, video, audio, iframe, canvas, svg, object, embed, hr, input, select, textarea",
+        ),
+      );
+    intro.classList.toggle(
+      "facebook-feed__intro--with-content",
+      headings.length > 1 || hasNonHeadingContent,
+    );
+    intro.classList.toggle(
+      "facebook-feed__intro--only-heading",
+      headings.length === 1 && !hasNonHeadingContent,
+    );
   }
 }
 

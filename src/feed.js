@@ -47,6 +47,63 @@ function showStatus(widget, message, isError = false) {
   status.className = "fb-feed__status";
   status.setAttribute("role", isError ? "alert" : "status");
   status.textContent = message;
+  widget.setAttribute("aria-busy", "false");
+  widget.replaceChildren(status);
+}
+
+function createSkeletonCard() {
+  const card = document.createElement("li");
+  card.className = "col-md-4 col-sm-6 col-xs-12 mt-0 ntgc-layout--grid";
+
+  const cardBody = document.createElement("div");
+  cardBody.className = "0 au-card ntgc-card fb-feed__skeleton-card";
+
+  const image = document.createElement("div");
+  image.className = "fb-feed__skeleton-image";
+  cardBody.appendChild(image);
+
+  const inner = document.createElement("div");
+  inner.className = "ntgc-card__inner ntgc-p-48 ntgc-pt-32";
+
+  const title = document.createElement("span");
+  title.className = "fb-feed__skeleton-line fb-feed__skeleton-line--title";
+
+  const date = document.createElement("span");
+  date.className = "fb-feed__skeleton-line fb-feed__skeleton-line--date";
+
+  const description = document.createElement("div");
+  description.className = "fb-feed__skeleton-description";
+  for (let line = 0; line < 3; line += 1) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "fb-feed__skeleton-line";
+    description.appendChild(placeholder);
+  }
+
+  inner.append(title, date, description);
+  cardBody.appendChild(inner);
+  card.appendChild(cardBody);
+  return card;
+}
+
+function showSkeleton(widget, listClassName, cardCount) {
+  const status = document.createElement("div");
+  status.className = "fb-feed__loading";
+  status.setAttribute("role", "status");
+
+  const label = document.createElement("span");
+  label.className = "fb-feed__loading-label";
+  label.textContent = "Loading posts...";
+  status.appendChild(label);
+
+  const list = document.createElement("ul");
+  list.className = `${listClassName} fb-feed__skeleton-list`;
+  list.setAttribute("aria-hidden", "true");
+  for (let card = 0; card < cardCount; card += 1) {
+    list.appendChild(createSkeletonCard());
+  }
+  status.appendChild(list);
+
+  widget.setAttribute("aria-busy", "true");
   widget.replaceChildren(status);
 }
 
@@ -70,9 +127,12 @@ async function initializeWidget(widget, { homepage }) {
   const filterKeywords = homepage ? "" : widget.dataset.filterKeywords || "";
   const hostname = window.location.hostname.toLowerCase();
   const isLocalPreview = localHosts.includes(hostname);
+  const listClassName = homepage
+    ? "au-card-list au-card-list--matchheight mt-0"
+    : "au-card-list au-card-list--masonry mt-0";
   let postsData = null;
 
-  showStatus(widget, "Loading posts...");
+  showSkeleton(widget, listClassName, homepage ? 3 : 6);
 
   if (apiUrl && !endpointTokens.some((token) => apiUrl.includes(token))) {
     postsData = await fetchPosts(apiUrl);
@@ -112,6 +172,7 @@ async function initializeWidget(widget, { homepage }) {
   }
 
   widget.replaceChildren();
+  widget.setAttribute("aria-busy", "false");
   const filteredPosts = filterPosts(postsData, startDate, endDate, filterKeywords);
   const visiblePosts = homepage
     ? filteredPosts.slice(0, 3)
@@ -121,9 +182,7 @@ async function initializeWidget(widget, { homepage }) {
   setupFeed(
     widget,
     visiblePosts,
-    homepage
-      ? "au-card-list au-card-list--matchheight mt-0"
-      : "au-card-list au-card-list--masonry mt-0",
+    listClassName,
   );
 }
 

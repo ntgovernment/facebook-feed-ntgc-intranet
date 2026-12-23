@@ -88,6 +88,6 @@ Paste the following into the homepage component paint layout, replacing `PATH_TO
 - The NTGC tertiary "View all" button links to the asset configured in `fbfeed.view-all-asset`. On desktop it sits beside and aligns with the bottom of the introduction; at 576px and below it stacks beneath the introduction, left-aligned.
 - On desktop, introductions with content beyond a single heading receive 24px bottom padding. Empty and heading-only introductions have no padding, as do all introductions at 576px and below. Empty CMS-generated elements and whitespace are ignored.
 - The feed endpoint is resolved from the asset configured in `fbfeed.api-rest-resource`.
-- The script generates the card list inside the empty widget. Do not paste static cards or a second list into it.
+- Keep the widget empty in the page markup. The script adds an accessible shimmering skeleton while posts load, then generates the card list; do not paste static cards or a second list into it.
 - The introduction and button remain visible while posts load, when there are no posts, or when the endpoint and optional fallback fail.
 - Homepage selection sorts posts newest first and displays at most three, ignoring date and keyword settings. Cards and dialogs use the same rendering as the full version.

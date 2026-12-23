@@ -28,10 +28,9 @@ export function showPostModal(post, triggeringElement) {
   );
   const feed = triggeringElement.closest(".facebook-feed");
   const modal = document.createElement("dialog");
-  const headingId = `fb-post-title-${Date.now()}`;
 
   modal.className = "fb-modal";
-  modal.setAttribute("aria-labelledby", headingId);
+  modal.setAttribute("aria-label", title || "Facebook post");
 
   const content = document.createElement("div");
   content.className = "fb-modal__content";
@@ -63,14 +62,12 @@ export function showPostModal(post, triggeringElement) {
 
   const header = document.createElement("div");
   header.className = "fb-modal__header";
-  const heading = document.createElement("h2");
-  heading.className = "ntgc-card__title";
-  heading.id = headingId;
-  heading.textContent = title;
   const date = document.createElement("time");
-  date.className = "fb-modal__date";
-  date.textContent = formatDate(post.created_time);
-  header.append(heading, date);
+  date.className = "fb-modal__date ntgc-card__date";
+  const dateText = document.createElement("strong");
+  dateText.textContent = formatDate(post.created_time);
+  date.appendChild(dateText);
+  header.appendChild(date);
   content.appendChild(header);
 
   const body = document.createElement("div");

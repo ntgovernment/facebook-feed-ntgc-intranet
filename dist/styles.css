@@ -8,6 +8,36 @@
   margin-bottom: 1rem;
 }
 
+.facebook-feed .facebook-feed__header {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.facebook-feed .facebook-feed__header .facebook-feed__intro {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.facebook-feed .facebook-feed__header .facebook-feed__actions {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.facebook-feed .facebook-feed__header .facebook-feed__intro img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (min-width: 577px) {
+  .facebook-feed .facebook-feed__header .facebook-feed__intro--with-content {
+    padding-bottom: 24px;
+  }
+}
+
 .facebook-feed .au-card-list--masonry,
 .facebook-feed .au-card-list--matchheight {
   display: flex;
@@ -139,6 +169,15 @@
 }
 
 @media (max-width: 576px) {
+  .facebook-feed .facebook-feed__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .facebook-feed .facebook-feed__header .facebook-feed__actions {
+    justify-content: flex-start;
+  }
+
   .fb-modal {
     width: calc(100vw - 1rem);
     max-height: calc(100vh - 1rem);

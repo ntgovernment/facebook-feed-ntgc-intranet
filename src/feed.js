@@ -2,7 +2,10 @@ import facebookData from "./data.json";
 import { hasPhotoAttachment, filterPosts } from "./utils.js";
 import { createPhotoCard, createTextCard } from "./cardRenderer.js";
 
-const endpointToken = "%asset_metadata_fbfeed.api-url%";
+const endpointTokens = [
+  "%asset_metadata_fbfeed.api-url%",
+  "%asset_metadata_fbfeed.api-rest-resource^as_asset:asset_url%",
+];
 const localHosts = ["localhost", "127.0.0.1", "::1", "[::1]"];
 const localPreviewPostLimit = 9;
 
@@ -71,11 +74,11 @@ async function initializeWidget(widget, { homepage }) {
 
   showStatus(widget, "Loading posts...");
 
-  if (apiUrl && !apiUrl.includes(endpointToken)) {
+  if (apiUrl && !endpointTokens.some((token) => apiUrl.includes(token))) {
     postsData = await fetchPosts(apiUrl);
   }
 
-  if (!postsData && fallbackUrl && !fallbackUrl.includes(endpointToken)) {
+  if (!postsData && fallbackUrl && !endpointTokens.some((token) => fallbackUrl.includes(token))) {
     postsData = await fetchPosts(fallbackUrl);
   }
 

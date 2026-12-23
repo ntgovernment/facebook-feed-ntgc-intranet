@@ -53,23 +53,25 @@ Paste the following into the homepage component paint layout, replacing `PATH_TO
 ```html
 <link rel="stylesheet" href="PATH_TO_ASSETS/styles.css">
 
-<div class="row ntgc-card-list-template ntgc-py-72 %asset_metadata_cct.background-color%"
+<div class="row ntgc-card-list-template ntgc-py-72 %asset_metadata_background-colour%"
      data-container-id="%asset_assetid%">
   <div class="container">
     <div class="row">
       <div class="col-xs-12">
         <section class="facebook-feed ntgc-card-list" id="component_%asset_assetid%">
-          <div class="facebook-feed__intro">
-            %asset_contents%
-          </div>
+          <div class="facebook-feed__header">
+            <div class="facebook-feed__intro">
+              %asset_contents%
+            </div>
 
-          <div class="facebook-feed__actions">
-            <a class="ntgc-btn ntgc-btn--tertiary" href="https://internal.nt.gov.au/education/news">View all</a>
+            <div class="facebook-feed__actions">
+              <a class="ntgc-btn ntgc-btn--tertiary" href="%asset_metadata_fbfeed.view-all-asset^as_asset:asset_url%">View all</a>
+            </div>
           </div>
 
           <div class="row display--block"
                data-securent-fb-home-widget
-               data-api-url="%asset_metadata_fbfeed.api-url%"
+               data-api-url="%asset_metadata_fbfeed.api-rest-resource^as_asset:asset_url%"
                data-fallback-url=""></div>
         </section>
       </div>
@@ -81,9 +83,11 @@ Paste the following into the homepage component paint layout, replacing `PATH_TO
 ```
 
 - Author the introduction (including any heading) in the component's WYSIWYG asset body. `%asset_contents%` renders that body; if your WYSIWYG is a separate field, replace this keyword with its actual field output. No rich-text editor is included in JavaScript.
-- The existing `cct.background-color` metadata supplies the wrapper's background class. Set its CMS default to `ntgc-bg-color--neutral-100` for grey; choose the default-background value that omits the grey class for the normal site background. This repository does not modify CMS metadata configuration.
+- The `background-colour` metadata supplies the wrapper's background class. Set its CMS default to `ntgc-bg-color--neutral-100` for grey; choose the default-background value that omits the grey class for the normal site background. This repository does not modify CMS metadata configuration.
 - `%asset_assetid%` gives each component its own container and section IDs.
-- The exact NTGC tertiary "View all" button links to `https://internal.nt.gov.au/education/news`, which should contain the full feed. It is right-aligned immediately above the cards.
+- The NTGC tertiary "View all" button links to the asset configured in `fbfeed.view-all-asset`. On desktop it sits beside and aligns with the bottom of the introduction; at 576px and below it stacks beneath the introduction, left-aligned.
+- On desktop, introductions with content beyond a single heading receive 24px bottom padding. Empty and heading-only introductions have no padding, as do all introductions at 576px and below. Empty CMS-generated elements and whitespace are ignored.
+- The feed endpoint is resolved from the asset configured in `fbfeed.api-rest-resource`.
 - The script generates the card list inside the empty widget. Do not paste static cards or a second list into it.
 - The introduction and button remain visible while posts load, when there are no posts, or when the endpoint and optional fallback fail.
 - Homepage selection sorts posts newest first and displays at most three, ignoring date and keyword settings. Cards and dialogs use the same rendering as the full version.

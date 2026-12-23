@@ -46,6 +46,25 @@ The widget accepts either an array of post objects or an object with a `data` ar
 
 The sample `src/data.json` is used only on localhost/loopback for development. If the configured endpoint fails on a non-local host, the widget logs the failure and displays an unavailable message instead of showing unrelated sample posts.
 
+### Google Analytics
+
+When a visitor opens a post card by mouse or keyboard, either feed sends a
+`facebook_post_open` GA4 event through the host page's existing `gtag` function.
+The event includes `post_id` when the feed provides a non-empty post ID; it
+omits that parameter otherwise. Each opening is counted, including repeated
+openings. Links in the post text and the dialog's Facebook and attachment links
+are not counted as post openings.
+
+The host page must load a Google tag configured for the intended GA4 property
+and apply the site's consent requirements. The feed does not load a tag; if
+`gtag` is unavailable, the dialog still opens without sending an event. No
+post text or image URL is included in the event.
+
+To report on individual posts, register `post_id` as an event-scoped custom
+dimension in GA4. High-cardinality IDs can affect standard reports. Use GA4
+DebugView to verify the event and ID on the deployed site; the local sample
+posts have no IDs.
+
 ### Homepage component paint layout
 
 Paste the following into the homepage component paint layout, replacing `PATH_TO_ASSETS` with your deployed asset location. Include the stylesheet and script once per page.

@@ -20,6 +20,17 @@ function createCard(post, includeImage) {
   cardBody.setAttribute("role", "button");
   cardBody.setAttribute("aria-label", `View Facebook post: ${title}`);
 
+  function openPost() {
+    showPostModal(post, cardBody);
+    if (typeof window.gtag === "function") {
+      const parameters = {};
+      if (typeof post.id === "string" && post.id.trim()) {
+        parameters.post_id = post.id;
+      }
+      window.gtag("event", "facebook_post_open", parameters);
+    }
+  }
+
   const postDate = new Date(post.created_time);
   if (!Number.isNaN(postDate.getTime())) {
     cardBody.dataset.date = String(Math.floor(postDate.getTime() / 1000));
@@ -69,7 +80,7 @@ function createCard(post, includeImage) {
     titleWords.length > 10 ? `${titleWords.slice(0, 10).join(" ")}…` : title;
   titleLink.addEventListener("click", (event) => {
     event.preventDefault();
-    showPostModal(post, cardBody);
+    openPost();
   });
   heading.appendChild(titleLink);
   inner.appendChild(heading);
@@ -95,7 +106,7 @@ function createCard(post, includeImage) {
 
   cardBody.addEventListener("click", (event) => {
     if (!event.target.closest("a")) {
-      showPostModal(post, cardBody);
+      openPost();
     }
   });
   cardBody.addEventListener("keydown", (event) => {
@@ -104,7 +115,7 @@ function createCard(post, includeImage) {
       (event.key === "Enter" || event.key === " ")
     ) {
       event.preventDefault();
-      showPostModal(post, cardBody);
+      openPost();
     }
   });
 

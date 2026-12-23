@@ -2,7 +2,12 @@
   {
     "message": "A new term of learning. Explore the fictional activities planned for this term.",
     "created_time": "2026-03-09T08:00:00Z",
-    "full_picture": "landscape"
+    "full_picture": "landscape",
+    "engagement": {
+      "likes": 118,
+      "comments": 4,
+      "shares": 12
+    }
   },
   {
     "message": "Creative ideas in the classroom. Students are exploring new ways to make and share.",

@@ -2,6 +2,7 @@ import {
   extractContent,
   formatDate,
   getImageUrl,
+  getVideoAttachment,
   processText,
   safeHttpUrl,
 } from "./utils.js";
@@ -21,6 +22,7 @@ function createExternalLink(href, label, className) {
 
 export function showPostModal(post, triggeringElement) {
   const { title } = extractContent(post.message);
+  const video = getVideoAttachment(post);
   const imageUrl = getImageUrl(post);
   const permalink = safeHttpUrl(post.permalink_url);
   const attachmentUrl = safeHttpUrl(
@@ -36,7 +38,18 @@ export function showPostModal(post, triggeringElement) {
   const content = document.createElement("div");
   content.className = "fb-modal__content";
 
-  if (imageUrl) {
+  if (video) {
+    const videoContainer = document.createElement("div");
+    videoContainer.className = "fb-modal__video";
+    const player = document.createElement("video");
+    player.className = "fb-modal__video-player";
+    player.controls = true;
+    player.preload = "metadata";
+    player.src = video.src;
+    if (video.poster) player.poster = video.poster;
+    videoContainer.appendChild(player);
+    content.appendChild(videoContainer);
+  } else if (imageUrl) {
     const imageContainer = document.createElement("div");
     imageContainer.className = "fb-modal__image";
     const image = document.createElement("img");

@@ -227,6 +227,18 @@
   overflow: hidden;
 }
 
+.fb-modal__video {
+  max-height: 22rem;
+  overflow: hidden;
+  background: #000;
+}
+
+.fb-modal__video-player {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+}
+
 .fb-modal__image > .fb-modal__image-foreground {
   position: relative;
   z-index: 1;

@@ -133,3 +133,67 @@ test("a missing Google tag does not prevent opening", (t) => {
   assert.deepEqual(events, []);
   assert.equal(feed.children.filter((child) => child.open).length, 1);
 });
+
+test("video attachments play in the post dialog with a poster and no autoplay", (t) => {
+  const { body, feed } = setup(t, {
+    message: "Video post",
+    attachments: {
+      data: [{
+        media_type: "video",
+        type: "video_inline",
+        media: {
+          source: "https://cdn.example/video.mp4?token=abc&amp;quality=720p",
+          image: {
+            src: "https://cdn.example/poster.jpg?width=405&amp;height=720",
+          },
+        },
+      }],
+    },
+  });
+
+  body.dispatch("click");
+
+  const modal = feed.children.find((child) => child.className === "fb-modal");
+  const content = modal.children[0];
+  const player = content.children.find((child) =>
+    child.className === "fb-modal__video",
+  ).children[0];
+  assert.equal(player.tagName, "video");
+  assert.equal(
+    player.src,
+    "https://cdn.example/video.mp4?token=abc&quality=720p",
+  );
+  assert.equal(
+    player.poster,
+    "https://cdn.example/poster.jpg?width=405&height=720",
+  );
+  assert.equal(player.controls, true);
+  assert.equal(player.preload, "metadata");
+  assert.equal(player.autoplay, undefined);
+});
+
+test("video posts with an unsafe source retain their image fallback", (t) => {
+  const { body, feed } = setup(t, {
+    message: "Video post",
+    full_picture: "https://cdn.example/poster.jpg",
+    attachments: {
+      data: [{
+        media_type: "video",
+        media: { source: "javascript:alert(1)" },
+      }],
+    },
+  }, { photo: true });
+
+  body.dispatch("click");
+
+  const modal = feed.children.find((child) => child.className === "fb-modal");
+  const content = modal.children[0];
+  assert.equal(
+    content.children.some((child) => child.className === "fb-modal__video"),
+    false,
+  );
+  assert.equal(
+    content.children.some((child) => child.className === "fb-modal__image"),
+    true,
+  );
+});

@@ -60,6 +60,15 @@ class Element {
   }
 
   showModal() { this.open = true; }
+  close() {
+    this.open = false;
+    this.dispatch("close");
+  }
+  pause() { this.paused = true; }
+  remove() {
+    this.parent.children = this.parent.children.filter((child) => child !== this);
+    this.parent = null;
+  }
   focus() {}
 }
 
@@ -134,66 +143,88 @@ test("a missing Google tag does not prevent opening", (t) => {
   assert.equal(feed.children.filter((child) => child.open).length, 1);
 });
 
-test("video attachments play in the post dialog with a poster and no autoplay", (t) => {
+for (const permalink of ["https://example.com/post", undefined]) {
+  test(`attachment buttons are omitted ${permalink ? "while retaining the Facebook link" : "without an empty footer"}`, (t) => {
+    const { body, feed } = setup(t, {
+      message: "Post with attachment",
+      permalink_url: permalink,
+      attachments: { data: [{
+        target: { url: "https://example.com/attachment" },
+        unshimmed_url: "https://example.com/unshimmed",
+      }] },
+    });
+    body.dispatch("click");
+    const content = feed.children.find((child) => child.className === "fb-modal").children[0];
+    const footer = content.children.find((child) => child.className === "fb-modal__footer");
+    if (permalink) {
+      assert.equal(footer.children.length, 1);
+      assert.equal(footer.children[0].textContent, "View on Facebook");
+      assert.equal(footer.children[0].href, permalink);
+    } else {
+      assert.equal(footer, undefined);
+    }
+  });
+}
+
+test("video playback takes precedence over photo galleries and pauses on close", (t) => {
   const { body, feed } = setup(t, {
     message: "Video post",
-    attachments: {
-      data: [{
-        media_type: "video",
-        type: "video_inline",
-        media: {
-          source: "https://cdn.example/video.mp4?token=abc&amp;quality=720p",
-          image: {
-            src: "https://cdn.example/poster.jpg?width=405&amp;height=720",
-          },
-        },
-      }],
-    },
+    attachments: { data: [{
+      media_type: "video",
+      type: "video_inline",
+      media: {
+        source: "https://cdn.example/video.mp4?token=abc&amp;quality=720p",
+        image: { src: "https://cdn.example/poster.jpg?width=405&amp;height=720" },
+      },
+    }, ...["one", "two"].map((name) => ({
+      type: "photo", media: { image: { src: `https://cdn.example/${name}.jpg` } },
+    }))] },
   });
-
   body.dispatch("click");
-
   const modal = feed.children.find((child) => child.className === "fb-modal");
   const content = modal.children[0];
-  const player = content.children.find((child) =>
-    child.className === "fb-modal__video",
-  ).children[0];
+  const player = content.children.find((child) => child.className === "fb-modal__video").children[0];
   assert.equal(player.tagName, "video");
-  assert.equal(
-    player.src,
-    "https://cdn.example/video.mp4?token=abc&quality=720p",
-  );
-  assert.equal(
-    player.poster,
-    "https://cdn.example/poster.jpg?width=405&height=720",
-  );
+  assert.equal(player.src, "https://cdn.example/video.mp4?token=abc&quality=720p");
+  assert.equal(player.poster, "https://cdn.example/poster.jpg?width=405&height=720");
   assert.equal(player.controls, true);
   assert.equal(player.preload, "metadata");
   assert.equal(player.autoplay, undefined);
+  assert.equal(content.children.some((child) => child.className === "fb-modal__gallery"), false);
+  player.paused = false;
+  modal.close();
+  assert.equal(player.paused, true);
+  assert.equal(feed.children.includes(modal), false);
 });
 
-test("video posts with an unsafe source retain their image fallback", (t) => {
+for (const source of ["javascript:alert(1)", undefined]) {
+  test(`${source ? "Unsafe" : "Missing"} video sources retain the image fallback`, (t) => {
+    const { body, feed } = setup(t, {
+      message: "Video post",
+      full_picture: "https://cdn.example/poster.jpg",
+      attachments: { data: [{ media_type: "video", media: { source } }] },
+    }, { photo: true });
+    body.dispatch("click");
+    const content = feed.children.find((child) => child.className === "fb-modal").children[0];
+    assert.equal(content.children.some((child) => child.className === "fb-modal__video"), false);
+    assert.equal(content.children.some((child) => child.className === "fb-modal__image"), true);
+  });
+}
+
+test("video loading errors show a message without removing post content", (t) => {
   const { body, feed } = setup(t, {
     message: "Video post",
-    full_picture: "https://cdn.example/poster.jpg",
-    attachments: {
-      data: [{
-        media_type: "video",
-        media: { source: "javascript:alert(1)" },
-      }],
-    },
-  }, { photo: true });
-
+    attachments: { data: [{ media_type: "video", media: { source: "https://cdn.example/video.mp4" } }] },
+  });
+  const errors = [];
+  const originalError = console.error;
+  console.error = (...args) => errors.push(args);
+  t.after(() => { console.error = originalError; });
   body.dispatch("click");
-
-  const modal = feed.children.find((child) => child.className === "fb-modal");
-  const content = modal.children[0];
-  assert.equal(
-    content.children.some((child) => child.className === "fb-modal__video"),
-    false,
-  );
-  assert.equal(
-    content.children.some((child) => child.className === "fb-modal__image"),
-    true,
-  );
+  const content = feed.children.find((child) => child.className === "fb-modal").children[0];
+  const video = content.children.find((child) => child.className === "fb-modal__video");
+  video.children[0].dispatch("error");
+  assert.equal(video.children[1].textContent, "The video could not be loaded.");
+  assert.equal(content.children.some((child) => child.className === "fb-modal__body"), true);
+  assert.equal(errors.length, 1);
 });

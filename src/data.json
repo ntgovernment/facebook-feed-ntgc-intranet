@@ -3,6 +3,20 @@
     "message": "A new term of learning. Explore the fictional activities planned for this term.",
     "created_time": "2026-03-09T08:00:00Z",
     "full_picture": "landscape",
+    "attachments": {
+      "data": [
+        {
+          "type": "album",
+          "subattachments": {
+            "data": [
+              { "type": "photo", "media": { "image": { "src": "landscape" } } },
+              { "type": "photo", "media": { "image": { "src": "portrait" } } },
+              { "type": "photo", "media": { "image": { "src": "square" } } }
+            ]
+          }
+        }
+      ]
+    },
     "reactions": {
       "summary": {
         "total_count": 118

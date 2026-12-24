@@ -18,6 +18,15 @@ module.exports = (env, argv) => {
     module: {
       rules: [
         {
+          test: /fotorama\.js$/,
+          include: path.resolve(__dirname, "node_modules", "fotorama"),
+          use: path.resolve(__dirname, "fotorama-loader.cjs"),
+        },
+        {
+          test: /fotorama(?:@2x)?\.png$/,
+          type: "asset/resource",
+        },
+        {
           test: /\.css$/i,
           use: [
             isProduction ? MiniCssExtractPlugin.loader : "style-loader",

@@ -19,5 +19,9 @@
     "webpack": "^5.104.1",
     "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^5.2.3"
+  },
+  "dependencies": {
+    "fotorama": "4.6.4",
+    "jquery": "^3.8.0"
   }
 }

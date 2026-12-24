@@ -2,6 +2,7 @@ import {
   extractContent,
   formatDate,
   getImageUrl,
+  getPhotoUrls,
   getVideoAttachment,
   processText,
   safeHttpUrl,
@@ -24,11 +25,8 @@ export function showPostModal(post, triggeringElement) {
   const { title } = extractContent(post.message);
   const video = getVideoAttachment(post);
   const imageUrl = getImageUrl(post);
+  const photoUrls = getPhotoUrls(post);
   const permalink = safeHttpUrl(post.permalink_url);
-  const attachmentUrl = safeHttpUrl(
-    post.attachments?.data?.[0]?.target?.url ||
-      post.attachments?.data?.[0]?.unshimmed_url,
-  );
   const feed = triggeringElement.closest(".facebook-feed");
   const modal = document.createElement("dialog");
 
@@ -37,6 +35,17 @@ export function showPostModal(post, triggeringElement) {
 
   const content = document.createElement("div");
   content.className = "fb-modal__content";
+  let galleryContainer;
+  let destroyGallery;
+  let videoPlayer;
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "ntgc-btn ntgc-btn--secondary fb-modal__close";
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Close post");
+  closeButton.textContent = "×";
+  closeButton.addEventListener("click", () => modal.close());
+  content.appendChild(closeButton);
 
   if (video) {
     const videoContainer = document.createElement("div");
@@ -47,8 +56,23 @@ export function showPostModal(post, triggeringElement) {
     player.preload = "metadata";
     player.src = video.src;
     if (video.poster) player.poster = video.poster;
+    player.addEventListener("error", () => {
+      console.error("Unable to load Facebook post video:", video.src);
+      const status = document.createElement("p");
+      status.setAttribute("role", "status");
+      status.textContent = "The video could not be loaded.";
+      videoContainer.appendChild(status);
+    }, { once: true });
+    videoPlayer = player;
     videoContainer.appendChild(player);
     content.appendChild(videoContainer);
+  } else if (photoUrls.length > 1) {
+    galleryContainer = document.createElement("div");
+    galleryContainer.className = "fb-modal__gallery";
+    galleryContainer.setAttribute("data-auto", "false");
+    galleryContainer.setAttribute("aria-label", "Post photos");
+    galleryContainer.setAttribute("role", "region");
+    content.appendChild(galleryContainer);
   } else if (imageUrl) {
     const imageContainer = document.createElement("div");
     imageContainer.className = "fb-modal__image";
@@ -66,18 +90,10 @@ export function showPostModal(post, triggeringElement) {
     content.appendChild(imageContainer);
   }
 
-  const closeButton = document.createElement("button");
-  closeButton.className = "ntgc-btn ntgc-btn--secondary fb-modal__close";
-  closeButton.type = "button";
-  closeButton.setAttribute("aria-label", "Close post");
-  closeButton.textContent = "×";
-  closeButton.addEventListener("click", () => modal.close());
-  content.appendChild(closeButton);
-
   const engagementStats = createEngagementStats(post);
   if (engagementStats) {
     engagementStats.classList.add("fb-modal__engagement");
-    if (imageUrl) content.appendChild(engagementStats);
+    if (imageUrl || video) content.appendChild(engagementStats);
   }
 
   const header = document.createElement("div");
@@ -90,7 +106,7 @@ export function showPostModal(post, triggeringElement) {
   header.appendChild(date);
   content.appendChild(header);
 
-  if (engagementStats && !imageUrl) content.appendChild(engagementStats);
+  if (engagementStats && !imageUrl && !video) content.appendChild(engagementStats);
 
   const body = document.createElement("div");
   body.className = "fb-modal__body";
@@ -104,14 +120,10 @@ export function showPostModal(post, triggeringElement) {
     "View on Facebook",
     "ntgc-btn",
   );
-  const attachmentLink = createExternalLink(
-    attachmentUrl,
-    "View attachment",
-    "ntgc-btn ntgc-btn--secondary",
-  );
-  if (postLink) footer.appendChild(postLink);
-  if (attachmentLink) footer.appendChild(attachmentLink);
-  if (footer.childElementCount > 0) content.appendChild(footer);
+  if (postLink) {
+    footer.appendChild(postLink);
+    content.appendChild(footer);
+  }
 
   modal.appendChild(content);
   modal.addEventListener("click", (event) => {
@@ -120,6 +132,8 @@ export function showPostModal(post, triggeringElement) {
   modal.addEventListener(
     "close",
     () => {
+      videoPlayer?.pause();
+      destroyGallery?.();
       modal.remove();
       if (triggeringElement.isConnected) {
         triggeringElement.focus();
@@ -131,4 +145,18 @@ export function showPostModal(post, triggeringElement) {
   feed.appendChild(modal);
   modal.showModal();
   closeButton.focus();
+  if (galleryContainer) {
+    import(/* webpackMode: "eager" */ "./photoGallery.js")
+      .then(({ createPhotoGallery }) => {
+        if (modal.open) {
+          destroyGallery = createPhotoGallery(galleryContainer, photoUrls);
+        }
+      })
+      .catch((error) => {
+        console.error("Unable to initialize Facebook photo gallery:", error);
+        if (modal.open) {
+          galleryContainer.textContent = "The photo gallery is currently unavailable.";
+        }
+      });
+  }
 }

@@ -1,3 +1,5 @@
+@import "fotorama/fotorama.css";
+
 .facebook-feed .fb-feed__status {
   margin: 1rem 0;
 }
@@ -228,7 +230,6 @@
 }
 
 .fb-modal__video {
-  max-height: 22rem;
   overflow: hidden;
   background: #000;
 }
@@ -237,6 +238,85 @@
   display: block;
   width: 100%;
   max-height: 22rem;
+}
+
+.fb-modal__video > p {
+  margin: 0;
+  padding: 0.5rem 1.5rem;
+  color: #fff;
+}
+
+.fb-modal__gallery {
+  position: relative;
+  min-height: 10rem;
+  background: #222;
+}
+
+.fb-modal__gallery .fotorama__nav--dots {
+  position: absolute;
+  right: 0;
+  bottom: 0.5rem;
+  left: 0;
+  z-index: 12;
+}
+
+.fb-modal__gallery .fotorama__nav--dots .fotorama__nav__shaft {
+  border-radius: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.fb-modal__gallery .fotorama__nav--dots .fotorama__dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #fff;
+  background: transparent;
+}
+
+.fb-modal__gallery .fotorama__nav--dots .fotorama__active .fotorama__dot {
+  background: #fff;
+}
+
+.fb-modal__gallery .fotorama__nav__frame--dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 11;
+  margin: 0;
+  background-image: none;
+  transform: translateY(-50%);
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow--prev {
+  left: 0.5rem;
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow--next {
+  right: 0.5rem;
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow > svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fb-modal__gallery-status {
+  margin: 0;
+  padding: 0 1.5rem;
+}
+
+.fb-modal__gallery-status:not(:empty) {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .fb-modal__image > .fb-modal__image-foreground {
@@ -252,7 +332,12 @@
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-  z-index: 2;
+  z-index: 20;
+}
+
+.facebook-feed .fb-modal .fb-modal__close,
+.facebook-feed .fb-modal .fb-modal__arrow {
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -277,7 +362,7 @@
   flex-shrink: 0;
 }
 
-.fb-modal__close:first-child ~ .fb-modal__header {
+.fb-modal__close:first-child + .fb-modal__header {
   padding-right: 4.5rem;
 }
 

@@ -27,6 +27,7 @@ test("multiple attachments deduplicate validated photos and omit non-photo media
     photo("javascript:alert(1)"),
     null,
     { ...photo("https://example.com/video.jpg"), type: "video_inline" },
+    { media_type: "video", media: { image: { src: "https://example.com/video-poster.jpg" } } },
     photo("https://example.com/one.jpg"),
     photo("http://example.com/two.jpg"),
   ] } };

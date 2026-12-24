@@ -48,6 +48,18 @@ The widget accepts either an array of post objects or an object with a `data` ar
 
 The sample `src/data.json` is used only on localhost/loopback for development. If the configured endpoint fails on a non-local host, the widget logs the failure and displays an unavailable message instead of showing unrelated sample posts.
 
+Dialog footers show only "View on Facebook" when a valid post permalink is available.
+
+### Video post dialogs
+
+When the first attachment has `media_type: "video"` and a valid HTTP(S)
+`media.source`, either feed displays a native video player instead of a photo
+gallery. `media.image.src` (or `full_picture`) supplies the poster.
+HTML-escaped URL query separators (`&amp;`) are decoded. Playback uses native
+controls, does not autoplay, and pauses when the dialog closes.
+Missing or unsafe video sources retain the photo fallback. Loading failures
+are logged and shown in the dialog; the post text and links remain available.
+
 ### Multi-photo post dialogs
 
 Posts with multiple distinct photo URLs open a Fotorama gallery in either feed.
@@ -58,7 +70,7 @@ Navigation loops, and each
 opening starts on the first photo. There is no autoplay or fullscreen mode.
 Tiny dots at the bottom show the active photo and let visitors select a photo directly.
 Tab order follows the visual layout: close, previous/next arrows, photo dots from
-left to right, then links in the post body and footer.
+left to right, then links in the post body and "View on Facebook."
 Single-photo and text-only dialogs retain their existing presentation.
 
 Provide photo URLs in `attachments.data[].media.image.src` or, for albums,
@@ -77,7 +89,7 @@ When a visitor opens a post card by mouse or keyboard, either feed sends a
 `facebook_post_open` GA4 event through the host page's existing `gtag` function.
 The event includes `post_id` when the feed provides a non-empty post ID; it
 omits that parameter otherwise. Each opening is counted, including repeated
-openings. Links in the post text and the dialog's Facebook and attachment links
+openings. Links in the post text and the dialog's Facebook link
 are not counted as post openings.
 
 The host page must load a Google tag configured for the intended GA4 property

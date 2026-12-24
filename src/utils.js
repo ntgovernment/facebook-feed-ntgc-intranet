@@ -305,10 +305,10 @@ export function hasPhotoAttachment(post) {
 }
 
 export function safeHttpUrl(value) {
-  if (!value) return "";
+  if (typeof value !== "string" || !value) return "";
 
   try {
-    const url = new URL(value);
+    const url = new URL(value.replace(/&amp;/g, "&"));
     return url.protocol === "http:" || url.protocol === "https:"
       ? url.href
       : "";
@@ -329,6 +329,7 @@ export function getPhotoUrls(post) {
   const attachments = post.attachments?.data;
   function collect(attachment) {
     if (!attachment || typeof attachment !== "object") return;
+    if (attachment.media_type === "video") return;
     const children = attachment.subattachments?.data;
     if (Array.isArray(children) && children.length) {
       children.forEach(collect);
@@ -344,6 +345,19 @@ export function getPhotoUrls(post) {
     if (cover) photos.push(cover);
   }
   return photos;
+}
+
+export function getVideoAttachment(post) {
+  const attachment = post.attachments?.data?.[0];
+  if (attachment?.media_type !== "video") return null;
+
+  const src = safeHttpUrl(attachment.media?.source);
+  if (!src) return null;
+
+  return {
+    src,
+    poster: safeHttpUrl(attachment.media?.image?.src || post.full_picture),
+  };
 }
 
 // Helper: Extract title and description from message

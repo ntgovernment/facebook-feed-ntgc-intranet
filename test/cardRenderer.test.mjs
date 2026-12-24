@@ -118,6 +118,23 @@ test("card title, body and keyboard openings each send one event with the post I
   assert.equal(feed.children.filter((child) => child.open).length, 4);
 });
 
+test("clicking a photo opens its post", (t) => {
+  const post = {
+    id: "photo-post",
+    message: "Photo post",
+    full_picture: "https://example.com/photo.jpg",
+  };
+  const { body, events, feed } = setup(t, post, { photo: true });
+  const image = body.children
+    .find((child) => child.className.includes("fb-feed__image"))
+    .children[1];
+
+  image.dispatch("click");
+
+  assert.deepEqual(events, [["event", "facebook_post_open", { post_id: post.id }]]);
+  assert.equal(feed.children.filter((child) => child.open).length, 1);
+});
+
 test("post text links do not open a card or send an event", (t) => {
   const { events, feed, inner } = setup(t, { message: "Title. See https://example.com" });
   const paragraph = inner.children[2].children[0];

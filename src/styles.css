@@ -147,6 +147,14 @@
   width: 100%;
 }
 
+.facebook-feed .ntgc-card.au-card--clickable:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.facebook-feed .fb-feed__image {
+  cursor: pointer;
+}
+
 .facebook-feed .fb-feed__image > .ntgc-image-ratio__content {
   object-fit: contain;
   object-position: center;

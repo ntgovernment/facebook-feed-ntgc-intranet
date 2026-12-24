@@ -40,6 +40,14 @@ export function showPostModal(post, triggeringElement) {
   let galleryContainer;
   let destroyGallery;
 
+  const closeButton = document.createElement("button");
+  closeButton.className = "ntgc-btn ntgc-btn--secondary fb-modal__close";
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Close post");
+  closeButton.textContent = "×";
+  closeButton.addEventListener("click", () => modal.close());
+  content.appendChild(closeButton);
+
   if (photoUrls.length > 1) {
     galleryContainer = document.createElement("div");
     galleryContainer.className = "fb-modal__gallery";
@@ -63,14 +71,6 @@ export function showPostModal(post, triggeringElement) {
     imageContainer.append(background, image);
     content.appendChild(imageContainer);
   }
-
-  const closeButton = document.createElement("button");
-  closeButton.className = "ntgc-btn ntgc-btn--secondary fb-modal__close";
-  closeButton.type = "button";
-  closeButton.setAttribute("aria-label", "Close post");
-  closeButton.textContent = "×";
-  closeButton.addEventListener("click", () => modal.close());
-  content.appendChild(closeButton);
 
   const engagementStats = createEngagementStats(post);
   if (engagementStats) {

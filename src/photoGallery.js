@@ -2,7 +2,10 @@ import $ from "jquery";
 import "fotorama/fotorama.js";
 
 export function createPhotoGallery(container, urls) {
-  const gallery = $(container);
+  const frames = document.createElement("div");
+  frames.setAttribute("data-auto", "false");
+  container.appendChild(frames);
+  const gallery = $(frames);
   const failed = new Set();
   const status = document.createElement("p");
   status.className = "fb-modal__gallery-status";
@@ -55,8 +58,16 @@ export function createPhotoGallery(container, urls) {
     control.type = "button";
     control.className = `ntgc-btn ntgc-btn--secondary fb-modal__arrow fb-modal__arrow--${direction}`;
     control.setAttribute("aria-label", label);
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 16 16");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("focusable", "false");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", direction === "prev" ? "M11 2 5 8 11 14" : "M5 2 11 8 5 14");
+    icon.appendChild(path);
+    control.appendChild(icon);
     control.addEventListener("click", () => api.show(index));
-    container.appendChild(control);
+    container.insertBefore(control, frames);
   }
 
   function onKeyDown(event) {

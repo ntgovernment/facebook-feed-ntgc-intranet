@@ -281,18 +281,15 @@
   right: 0.5rem;
 }
 
-.facebook-feed .fb-modal .fb-modal__arrow::before {
-  content: "";
+.facebook-feed .fb-modal .fb-modal__arrow > svg {
   display: block;
-  width: 0.625rem;
-  height: 0.625rem;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(135deg);
-}
-
-.facebook-feed .fb-modal .fb-modal__arrow--next::before {
-  transform: rotate(-45deg);
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .fb-modal__gallery-status {
@@ -348,7 +345,7 @@
   flex-shrink: 0;
 }
 
-.fb-modal__close:first-child ~ .fb-modal__header {
+.fb-modal__close:first-child + .fb-modal__header {
   padding-right: 4.5rem;
 }
 

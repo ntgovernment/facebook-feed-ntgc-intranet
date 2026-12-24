@@ -232,38 +232,69 @@
 }
 
 .fb-modal__gallery {
+  position: relative;
   min-height: 10rem;
   background: #222;
 }
 
-.fb-modal__gallery .fotorama__arr {
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.75);
+.fb-modal__gallery .fotorama__nav--dots {
+  position: absolute;
+  right: 0;
+  bottom: 0.5rem;
+  left: 0;
+  z-index: 12;
 }
 
-.fb-modal__gallery .fotorama__arr::before {
-  content: "";
+.fb-modal__gallery .fotorama__nav--dots .fotorama__nav__shaft {
+  border-radius: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.fb-modal__gallery .fotorama__nav--dots .fotorama__dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #fff;
+  background: transparent;
+}
+
+.fb-modal__gallery .fotorama__nav--dots .fotorama__active .fotorama__dot {
+  background: #fff;
+}
+
+.fb-modal__gallery .fotorama__nav__frame--dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow {
   position: absolute;
-  top: 16px;
-  left: 18px;
-  width: 10px;
-  height: 10px;
-  border: solid #fff;
+  top: 50%;
+  z-index: 11;
+  margin: 0;
+  background-image: none;
+  transform: translateY(-50%);
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow--prev {
+  left: 0.5rem;
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow--next {
+  right: 0.5rem;
+}
+
+.facebook-feed .fb-modal .fb-modal__arrow::before {
+  content: "";
+  display: block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: rotate(135deg);
 }
 
-.fb-modal__gallery .fotorama__arr--next::before {
-  left: 14px;
+.facebook-feed .fb-modal .fb-modal__arrow--next::before {
   transform: rotate(-45deg);
-}
-
-.fb-modal__gallery .fotorama__arr:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: -3px;
 }
 
 .fb-modal__gallery-status {
@@ -290,6 +321,11 @@
   top: 0.5rem;
   right: 0.5rem;
   z-index: 20;
+}
+
+.facebook-feed .fb-modal .fb-modal__close,
+.facebook-feed .fb-modal .fb-modal__arrow {
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   width: 2.75rem;

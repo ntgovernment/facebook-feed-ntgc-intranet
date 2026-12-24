@@ -52,8 +52,10 @@ The sample `src/data.json` is used only on localhost/loopback for development. I
 
 Posts with multiple distinct photo URLs open a Fotorama gallery in either feed.
 Swipe or drag between photos, use the always-visible previous/next arrows, or
-press the left/right arrow keys within the dialog. Navigation loops, and each
+press the left/right arrow keys within the dialog. The arrow controls use the
+same size and secondary-button style as the close control. Navigation loops, and each
 opening starts on the first photo. There is no autoplay or fullscreen mode.
+Tiny dots at the bottom show the active photo and let visitors select a photo directly.
 Single-photo and text-only dialogs retain their existing presentation.
 
 Provide photo URLs in `attachments.data[].media.image.src` or, for albums,

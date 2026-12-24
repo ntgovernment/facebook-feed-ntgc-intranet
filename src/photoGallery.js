@@ -9,21 +9,14 @@ export function createPhotoGallery(container, urls) {
   status.setAttribute("role", "status");
   container.after(status);
 
-  function labelControls() {
-    for (const [selector, label] of [
-      [".fotorama__arr--prev", "Previous photo"],
-      [".fotorama__arr--next", "Next photo"],
-    ]) {
-      const control = container.querySelector(selector);
-      if (control) {
-        control.setAttribute("aria-label", label);
-        control.setAttribute("role", "button");
-        control.setAttribute("tabindex", "0");
-      }
-    }
+  function labelDots(_, api) {
+    const dots = container.querySelectorAll(".fotorama__nav__frame--dot");
+    dots.forEach((dot, index) => {
+      dot.setAttribute("aria-label", `Show photo ${index + 1} of ${dots.length}`);
+      dot.setAttribute("aria-current", String(index === api.activeIndex));
+    });
   }
-
-  gallery.on("fotorama:ready", labelControls);
+  gallery.on("fotorama:ready fotorama:showend", labelDots);
   gallery.on("fotorama:error", (_, api, details) => {
     const url = details?.src || details?.frame?.img;
     console.error("Unable to load Facebook gallery photo:", url);
@@ -40,8 +33,9 @@ export function createPhotoGallery(container, urls) {
     fit: "contain",
     startindex: 0,
     loop: true,
-    arrows: "always",
-    nav: false,
+    arrows: false,
+    nav: "dots",
+    navposition: "bottom",
     transition: "slide",
     transitionduration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
@@ -53,26 +47,36 @@ export function createPhotoGallery(container, urls) {
   });
   const api = gallery.data("fotorama");
   if (!api) throw new Error("Fotorama gallery initialization failed.");
-  labelControls();
+  for (const [direction, label, index] of [
+    ["prev", "Previous photo", "<"],
+    ["next", "Next photo", ">"],
+  ]) {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.className = `ntgc-btn ntgc-btn--secondary fb-modal__arrow fb-modal__arrow--${direction}`;
+    control.setAttribute("aria-label", label);
+    control.addEventListener("click", () => api.show(index));
+    container.appendChild(control);
+  }
 
   function onKeyDown(event) {
     if (event.target.closest("a, input, textarea, select")) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       api.show(event.key === "ArrowLeft" ? "<" : ">");
-    } else if (
-      event.key === " " &&
-      event.target.closest(".fotorama__arr")
-    ) {
-      event.preventDefault();
-      api.show(event.target.closest(".fotorama__arr--prev") ? "<" : ">");
+    } else if (event.key === " ") {
+      const dot = event.target.closest(".fotorama__nav__frame--dot");
+      if (dot && container.contains(dot)) {
+        event.preventDefault();
+        api.show([...container.querySelectorAll(".fotorama__nav__frame--dot")].indexOf(dot));
+      }
     }
   }
   const modal = container.closest("dialog");
   modal.addEventListener("keydown", onKeyDown);
   return () => {
     modal.removeEventListener("keydown", onKeyDown);
-    gallery.off("fotorama:ready", labelControls);
+    gallery.off("fotorama:ready fotorama:showend", labelDots);
     gallery.off("fotorama:error");
     api.destroy();
     status.remove();

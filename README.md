@@ -13,6 +13,8 @@ The development server runs at `http://localhost:8000` and uses a synthetic host
 
 The homepage preview is at `http://localhost:8000/home.html`. It displays up to three newest posts and retains the post dialogs, without date/keyword filtering or pagination.
 
+The first fictional preview post contains three photos to exercise the modal gallery.
+
 Local captures of the DET intranet are ignored by Git and are not used by the preview.
 
 ## Build
@@ -21,7 +23,7 @@ Local captures of the DET intranet are ignored by Git and are not used by the pr
 npm run build
 ```
 
-The build creates `dist/bundle.js` (full feed), `dist/home.js` (homepage feed), shared `dist/styles.css`, integration examples `dist/index.html` and `dist/home.html`, and the synthetic preview images. Deploy the JavaScript and CSS with the NTG Central assets, and include them in the host page alongside its existing site styles. Each JavaScript bundle works independently; load only the version needed on the page.
+The build creates `dist/bundle.js` (full feed), `dist/home.js` (homepage feed), shared `dist/styles.css`, integration examples `dist/index.html` and `dist/home.html`, and image assets (including Fotorama navigation sprites). Deploy the JavaScript, CSS, and emitted image assets together, preserving their relative URLs, and include them in the host page alongside its existing site styles. Each JavaScript bundle works independently; load only the version needed on the page. jQuery and Fotorama are bundled privately; no extra host scripts or CDN requests are needed, and existing host galleries are not initialized by the widget.
 
 ## CMS integration
 
@@ -45,6 +47,24 @@ Add the stylesheet and script using their deployed asset URLs, then include an e
 The widget accepts either an array of post objects or an object with a `data` array. Posts should include `created_time` and `message`; `full_picture` or `attachments.data[0].media.image.src` is used when an image is available. Engagement counts are read from `reactions.summary.total_count`, `comments.summary.total_count`, and `shares.count`; available counts appear as muted, non-interactive stats on image and non-image cards and in their post dialogs. The reaction total includes all reaction types and is labelled “reactions.” For compatibility, the previous flat `engagement` object with numeric `likes`, `comments`, and `shares` is also accepted.
 
 The sample `src/data.json` is used only on localhost/loopback for development. If the configured endpoint fails on a non-local host, the widget logs the failure and displays an unavailable message instead of showing unrelated sample posts.
+
+### Multi-photo post dialogs
+
+Posts with multiple distinct photo URLs open a Fotorama gallery in either feed.
+Swipe or drag between photos, use the always-visible previous/next arrows, or
+press the left/right arrow keys within the dialog. Navigation loops, and each
+opening starts on the first photo. There is no autoplay or fullscreen mode.
+Single-photo and text-only dialogs retain their existing presentation.
+
+Provide photo URLs in `attachments.data[].media.image.src` or, for albums,
+`attachments.data[].subattachments.data[].media.image.src`, with attachment
+type `photo` (or omitted for image-only records). Album containers may have
+type `album`. Photos retain their attachment order; duplicate URLs and
+non-HTTP(S) URLs are excluded. Non-photo attachments do not become gallery
+slides. The existing `full_picture` remains the card cover, falling back to
+an album photo if needed; it is not added as an extra album slide.
+If the endpoint returns only `full_picture`, the widget cannot discover the
+remaining photos. Configure the upstream feed to include album subattachments.
 
 ### Google Analytics
 

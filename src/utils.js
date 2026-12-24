@@ -301,9 +301,7 @@ export function processText(text) {
 
 // Helper: Determine if post has photo/album attachment
 export function hasPhotoAttachment(post) {
-  return Boolean(
-    post.full_picture || post.attachments?.data?.[0]?.media?.image?.src,
-  );
+  return Boolean(getImageUrl(post));
 }
 
 export function safeHttpUrl(value) {
@@ -323,7 +321,29 @@ export function safeHttpUrl(value) {
 export function getImageUrl(post) {
   return safeHttpUrl(
     post.full_picture || post.attachments?.data?.[0]?.media?.image?.src,
-  );
+  ) || getPhotoUrls(post)[0] || "";
+}
+
+export function getPhotoUrls(post) {
+  const photos = [];
+  const attachments = post.attachments?.data;
+  function collect(attachment) {
+    if (!attachment || typeof attachment !== "object") return;
+    const children = attachment.subattachments?.data;
+    if (Array.isArray(children) && children.length) {
+      children.forEach(collect);
+      return;
+    }
+    if (attachment.type && !["photo", "album"].includes(attachment.type)) return;
+    const url = safeHttpUrl(attachment.media?.image?.src);
+    if (url && !photos.includes(url)) photos.push(url);
+  }
+  if (Array.isArray(attachments)) attachments.forEach(collect);
+  if (!photos.length) {
+    const cover = safeHttpUrl(post.full_picture);
+    if (cover) photos.push(cover);
+  }
+  return photos;
 }
 
 // Helper: Extract title and description from message

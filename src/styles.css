@@ -1,3 +1,5 @@
+@import "fotorama/fotorama.css";
+
 .facebook-feed .fb-feed__status {
   margin: 1rem 0;
 }
@@ -227,6 +229,51 @@
   overflow: hidden;
 }
 
+.fb-modal__gallery {
+  min-height: 10rem;
+  background: #222;
+}
+
+.fb-modal__gallery .fotorama__arr {
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.fb-modal__gallery .fotorama__arr::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  width: 10px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(135deg);
+}
+
+.fb-modal__gallery .fotorama__arr--next::before {
+  left: 14px;
+  transform: rotate(-45deg);
+}
+
+.fb-modal__gallery .fotorama__arr:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+.fb-modal__gallery-status {
+  margin: 0;
+  padding: 0 1.5rem;
+}
+
+.fb-modal__gallery-status:not(:empty) {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
 .fb-modal__image > .fb-modal__image-foreground {
   position: relative;
   z-index: 1;
@@ -240,7 +287,7 @@
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-  z-index: 2;
+  z-index: 20;
   display: grid;
   place-items: center;
   width: 2.75rem;

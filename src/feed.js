@@ -148,12 +148,36 @@ async function initializeWidget(widget, { homepage }) {
       portrait: new URL("./preview/portrait.svg", import.meta.url).href,
       square: new URL("./preview/square.svg", import.meta.url).href,
     };
+    function resolveSampleAttachment(attachment) {
+      const image = attachment.media?.image;
+      if (image && !sampleImages[image.src]) {
+        throw new Error(`Unknown sample image: ${image.src}`);
+      }
+      return {
+        ...attachment,
+        ...(image ? {
+          media: { ...attachment.media, image: { ...image, src: sampleImages[image.src] } },
+        } : {}),
+        ...(attachment.subattachments ? {
+          subattachments: {
+            ...attachment.subattachments,
+            data: attachment.subattachments.data.map(resolveSampleAttachment),
+          },
+        } : {}),
+      };
+    }
     postsData = facebookData.map((post) => {
       if (post.full_picture && !sampleImages[post.full_picture]) {
         throw new Error(`Unknown sample image: ${post.full_picture}`);
       }
       return {
         ...post,
+        ...(post.attachments ? {
+          attachments: {
+            ...post.attachments,
+            data: post.attachments.data.map(resolveSampleAttachment),
+          },
+        } : {}),
         ...(post.full_picture
           ? { full_picture: sampleImages[post.full_picture] }
           : {}),

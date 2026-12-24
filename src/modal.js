@@ -2,6 +2,7 @@ import {
   extractContent,
   formatDate,
   getImageUrl,
+  getPhotoUrls,
   processText,
   safeHttpUrl,
 } from "./utils.js";
@@ -22,6 +23,7 @@ function createExternalLink(href, label, className) {
 export function showPostModal(post, triggeringElement) {
   const { title } = extractContent(post.message);
   const imageUrl = getImageUrl(post);
+  const photoUrls = getPhotoUrls(post);
   const permalink = safeHttpUrl(post.permalink_url);
   const attachmentUrl = safeHttpUrl(
     post.attachments?.data?.[0]?.target?.url ||
@@ -35,8 +37,17 @@ export function showPostModal(post, triggeringElement) {
 
   const content = document.createElement("div");
   content.className = "fb-modal__content";
+  let galleryContainer;
+  let destroyGallery;
 
-  if (imageUrl) {
+  if (photoUrls.length > 1) {
+    galleryContainer = document.createElement("div");
+    galleryContainer.className = "fb-modal__gallery";
+    galleryContainer.setAttribute("data-auto", "false");
+    galleryContainer.setAttribute("aria-label", "Post photos");
+    galleryContainer.setAttribute("role", "region");
+    content.appendChild(galleryContainer);
+  } else if (imageUrl) {
     const imageContainer = document.createElement("div");
     imageContainer.className = "fb-modal__image";
     const image = document.createElement("img");
@@ -107,6 +118,7 @@ export function showPostModal(post, triggeringElement) {
   modal.addEventListener(
     "close",
     () => {
+      destroyGallery?.();
       modal.remove();
       if (triggeringElement.isConnected) {
         triggeringElement.focus();
@@ -118,4 +130,18 @@ export function showPostModal(post, triggeringElement) {
   feed.appendChild(modal);
   modal.showModal();
   closeButton.focus();
+  if (galleryContainer) {
+    import(/* webpackMode: "eager" */ "./photoGallery.js")
+      .then(({ createPhotoGallery }) => {
+        if (modal.open) {
+          destroyGallery = createPhotoGallery(galleryContainer, photoUrls);
+        }
+      })
+      .catch((error) => {
+        console.error("Unable to initialize Facebook photo gallery:", error);
+        if (modal.open) {
+          galleryContainer.textContent = "The photo gallery is currently unavailable.";
+        }
+      });
+  }
 }
